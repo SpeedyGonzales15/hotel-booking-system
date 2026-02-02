@@ -1,0 +1,160 @@
+# ===================================
+# Hotel Service Configuration
+# ===================================
+
+server:
+  port: 8082
+  servlet:
+    context-path: /
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
+    min-response-size: 1024
+
+# ===================================
+# Spring Application Configuration
+# ===================================
+
+spring:
+  application:
+    name: hotel-service
+  
+  # H2 Database Configuration
+  datasource:
+    url: jdbc:h2:mem:hoteldb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  # JPA Configuration
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: false
+        dialect: org.hibernate.dialect.H2Dialect
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+    generate-ddl: true
+  
+  # H2 Console
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        trace: false
+        web-allow-others: false
+  
+  # Redis Cache Configuration
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: -1ms
+  
+  # Jackson Configuration
+  jackson:
+    serialization:
+      indent-output: true
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+    date-format: yyyy-MM-dd'T'HH:mm:ss.SSSZ
+    time-zone: UTC
+
+# ===================================
+# Eureka Client Configuration
+# ===================================
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    registry-fetch-interval-seconds: 5
+    instance-info-replication-interval-seconds: 10
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+# ===================================
+# Cache Configuration
+# ===================================
+
+cache:
+  redis:
+    ttl: 600 # 10 minutes in seconds
+  types:
+    hotels: 300
+    rooms: 300
+    availability: 60
+    recommendations: 120
+
+# ===================================
+# Logging Configuration
+# ===================================
+
+logging:
+  level:
+    root: INFO
+    com.hotelbooking.hotelservice: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: WARN
+    org.hibernate.type: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} [%X{correlationId:-}] - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} [%X{correlationId:-}] - %msg%n"
+  file:
+    name: logs/hotel-service.log
+    max-size: 10MB
+    max-history: 30
+
+# ===================================
+# Management Endpoints
+# ===================================
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+    metrics:
+      enabled: true
+  metrics:
+    export:
+      simple:
+        enabled: false
+    tags:
+      application: ${spring.application.name}
+
+# ===================================
+# Hotel Service Configuration
+# ===================================
+
+hotel:
+  service:
+    max-booking-days: 30
+    pending-booking-timeout-hours: 24
+    cleanup-cron: "0 0 3 * * *"
+    stats-recalculation-cron: "0 0 1 * * *"
+    default-star-rating: 3
+    min-room-price: 50.0
+    max-room-price: 1000.0

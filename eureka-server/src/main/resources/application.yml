@@ -1,0 +1,175 @@
+# ===================================
+# Eureka Server Configuration
+# ===================================
+
+server:
+  port: 8761
+  servlet:
+    context-path: /
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
+    min-response-size: 1024
+
+# ===================================
+# Spring Application Configuration
+# ===================================
+
+spring:
+  application:
+    name: eureka-server
+  main:
+    banner-mode: console
+  profiles:
+    active: default
+  
+  # Jackson Configuration
+  jackson:
+    serialization:
+      indent-output: true
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+    date-format: yyyy-MM-dd'T'HH:mm:ss.SSSZ
+    time-zone: UTC
+
+# ===================================
+# Eureka Server Specific Configuration
+# ===================================
+
+eureka:
+  server:
+    # Конфигурация сервера
+    enable-self-preservation: true                # Включить режим самосохранения
+    renewal-percent-threshold: 0.85               # Порог для самосохранения (85%)
+    renewal-threshold-update-interval-ms: 900000  # 15 минут между обновлениями порога
+    eviction-interval-timer-in-ms: 60000          # 60 секунд между проверками истекших лизингов
+    response-cache-update-interval-ms: 30000      # 30 секунд между обновлениями кэша
+    
+    # Настройки для тестирования/разработки
+    use-read-only-response-cache: true            # Использовать read-only кэш для производительности
+    wait-time-in-ms-when-sync-empty: 0            # Не ждать при пустом синхроне
+    
+    # Конфигурация пиров (для кластера)
+    peer-node-connect-timeout-ms: 200             # Таймаут подключения к пиру
+    peer-node-read-timeout-ms: 200                # Таймаут чтения от пира
+    peer-node-total-connections: 1000             # Максимальное количество соединений
+    peer-node-total-connections-per-host: 500     # Максимальное соединений на хост
+    peer-node-connection-idle-timeout-seconds: 30 # Таймаут бездействия соединения
+    
+  instance:
+    # Конфигурация инстанса Eureka Server
+    hostname: localhost
+    instance-id: ${spring.application.name}:${server.port}
+    prefer-ip-address: false                      # Использовать hostname вместо IP
+    lease-renewal-interval-in-seconds: 30         # Интервал обновления лизинга (30 сек)
+    lease-expiration-duration-in-seconds: 90      # Время истечения лизинга (90 сек)
+    
+  client:
+    # Конфигурация клиента (Eureka Server также является клиентом для себя в кластере)
+    register-with-eureka: false                   # Не регистрировать себя в Eureka
+    fetch-registry: false                         # Не загружать реестр других серверов
+    service-url:
+      defaultZone: http://localhost:${server.port}/eureka/
+    
+    # Настройки кэширования
+    registry-fetch-interval-seconds: 5            # Интервал обновления реестра
+    disable-delta: false                          # Включить delta updates
+    cache-refresh-executor-thread-pool-size: 2    # Размер пула потоков для обновления кэша
+    cache-refresh-executor-exponential-back-off-bound: 10
+    
+    # Настройки соединения
+    eureka-service-url-poll-interval-seconds: 300 # Интервал опроса URL сервисов
+    eureka-server-connect-timeout-seconds: 5      # Таймаут подключения
+    eureka-server-read-timeout-seconds: 8         # Таймаут чтения
+    eureka-connection-idle-timeout-seconds: 30    # Таймаут бездействия
+    
+    # Health Check
+    healthcheck:
+      enabled: true                               # Включить health checks
+
+# ===================================
+# Logging Configuration
+# ===================================
+
+logging:
+  level:
+    root: INFO
+    com.hotelbooking.eurekaserver: DEBUG
+    com.netflix.eureka: WARN                     # Уменьшить логирование Eureka
+    com.netflix.discovery: WARN
+    org.springframework.cloud: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/eureka-server.log
+    max-size: 10MB
+    max-history: 30
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      total-size-cap: 1GB
+
+# ===================================
+# Management Endpoints Configuration
+# ===================================
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env,beans
+      base-path: /actuator
+      path-mapping:
+        health: health
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+    metrics:
+      enabled: true
+    env:
+      enabled: true
+    beans:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: false
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+    tags:
+      application: ${spring.application.name}
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+    os:
+      enabled: true
+
+# ===================================
+# Security Configuration (опционально)
+# ===================================
+
+# При необходимости можно добавить базовую аутентификацию
+# spring:
+#   security:
+#     user:
+#       name: admin
+#       password: ${EUREKA_PASSWORD:admin123}
+
+# ===================================
+# CORS Configuration
+# ===================================
+
+# cors:
+#   allowed-origins: "*"
+#   allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+#   allowed-headers: "*"
+#   allow-credentials: true

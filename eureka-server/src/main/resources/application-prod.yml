@@ -1,0 +1,33 @@
+# ===================================
+# Production Profile Configuration
+# ===================================
+
+eureka:
+  server:
+    enable-self-preservation: true           # Включить для стабильности
+    renewal-percent-threshold: 0.85
+    eviction-interval-timer-in-ms: 120000    # 2 минуты в production
+    response-cache-update-interval-ms: 60000 # 1 минута
+    
+  instance:
+    hostname: ${EUREKA_HOSTNAME:localhost}
+    prefer-ip-address: true                  # Использовать IP в production
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+    
+  client:
+    service-url:
+      defaultZone: ${EUREKA_PEER_URLS:http://localhost:8761/eureka/}
+
+server:
+  compression:
+    enabled: true
+  forward-headers-strategy: framework
+
+logging:
+  level:
+    com.hotelbooking.eurekaserver: INFO
+    com.netflix.eureka: WARN
+    org.springframework.cloud: INFO
+  file:
+    name: /var/log/eureka-server/application.log

@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  eureka-server:
+    build: .
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+      - "8762:8762"  # Для второго инстанса в кластере (опционально)
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - JAVA_OPTS=-Xmx512m -Xms256m
+      - EUREKA_HOSTNAME=eureka-server
+    volumes:
+      - ./logs:/app/logs
+      - ./config:/app/config
+    networks:
+      - hotel-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+        reservations:
+          memory: 512M
+
+networks:
+  hotel-network:
+    driver: bridge
+    name: hotel-booking-network

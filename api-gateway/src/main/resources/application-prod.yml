@@ -1,0 +1,50 @@
+# ===================================
+# Production Profile Configuration
+# ===================================
+
+server:
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
+    min-response-size: 2048
+
+spring:
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 3000
+        response-timeout: 10s
+        pool:
+          max-connections: 500
+
+jwt:
+  secret: ${JWT_SECRET:}
+
+eureka:
+  instance:
+    hostname: ${HOSTNAME:}
+    prefer-ip-address: true
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVICE_URL:http://localhost:8761/eureka/}
+
+logging:
+  level:
+    com.hotelbooking.apigateway: INFO
+    org.springframework.cloud.gateway: WARN
+    reactor.netty: ERROR
+    org.springframework.security: WARN
+  file:
+    name: /var/log/api-gateway/application.log
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /internal/actuator
+  endpoint:
+    health:
+      show-details: never
+    info:
+      enabled: true

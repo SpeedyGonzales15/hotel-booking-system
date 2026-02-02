@@ -1,0 +1,24 @@
+# ===================================
+# Development Profile Configuration
+# ===================================
+
+spring:
+  devtools:
+    restart:
+      enabled: true
+    livereload:
+      enabled: false
+
+eureka:
+  server:
+    enable-self-preservation: false  # Отключить в dev для быстрой очистки
+    eviction-interval-timer-in-ms: 10000  # 10 секунд для быстрого удаления
+  instance:
+    lease-renewal-interval-in-seconds: 5   # Быстрый renewal для dev
+    lease-expiration-duration-in-seconds: 10 # Быстрое истечение
+
+logging:
+  level:
+    com.hotelbooking.eurekaserver: DEBUG
+    com.netflix.eureka: INFO
+    org.springframework.cloud: DEBUG

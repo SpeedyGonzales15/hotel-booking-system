@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build: .
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - JAVA_OPTS=-Xmx512m -Xms256m
+      - EUREKA_SERVICE_URL=http://eureka-server:8761/eureka/
+      - JWT_SECRET=my-secret-key-which-should-be-very-long-and-secure-change-in-production-for-real-usage
+    depends_on:
+      - eureka-server
+    volumes:
+      - ./logs:/app/logs
+      - ./config:/app/config
+    networks:
+      - hotel-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+        reservations:
+          memory: 512M
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+
+networks:
+  hotel-network:
+    external: true
+    name: hotel-booking-network
